@@ -3,7 +3,8 @@
   <img width="25%" alt="image" src="https://github.com/user-attachments/assets/62f44d8c-d8c7-4a62-8f28-856d3d4a09a6"/>
   <br>
   <em>AI提示，本项目由Gemini4 Neon构建</em>
-</p>
+  <br>
+  <sub><em> 图片来源 X:CUT Okayu</em></sub>
 
 防逆推马赛克算法库与纯本地 Demo。零外部依赖、零联网、架构无关（无 x86 SIMD / CUDA 依赖）、峰值内存 `< 100 MB`。
 
