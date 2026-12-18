@@ -1,0 +1,17 @@
+# Compiled binaries & build artifacts (compile natively with `make`)
+build/
+*.o
+*.a
+*.so
+*.dll
+*.dylib
+*.exe
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# OS files
+.DS_Store
+Thumbs.db
