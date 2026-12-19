@@ -145,14 +145,17 @@
   }
 
   .stage {
-    width: 100%; flex: 1; min-height: 320px; max-height: calc(100vh - 230px);
+    width: 100%; flex: 1; min-height: 280px; max-height: calc(100vh - 260px);
     background: rgba(255, 255, 255, 0.62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba(221, 227, 234, 0.85);
-    border-radius: 28px; padding: 18px;
-    display: flex; align-items: center; justify-content: center; overflow: auto;
+    border-radius: 28px; padding: 0;
+    display: flex; overflow: auto;
+  }
+  .stage-inner {
+    margin: auto; padding: 18px; max-width: 100%; flex-shrink: 0;
   }
   canvas {
-    max-width: 100%; max-height: 100%; width: auto; height: auto;
+    max-width: 100%; width: auto; height: auto;
     border-radius: 12px; background: #fff; box-shadow: var(--md-elev-2);
     cursor: crosshair; touch-action: none; display: block;
   }
@@ -295,7 +298,9 @@
       </div>
 
       <div class="stage" id="stageDrop">
-        <canvas id="canvas"></canvas>
+        <div class="stage-inner">
+          <canvas id="canvas"></canvas>
+        </div>
       </div>
 
       <div class="dock">
@@ -1008,6 +1013,8 @@ injectPngLegalMetadata,
 
   const canvas = $("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const baseCanvas = document.createElement("canvas");
+  const baseCtx = baseCanvas.getContext("2d");
 
   let imgW = 0, imgH = 0;
   let origData = null, decoyData = null, finalData = null, prevFinalData = null;
@@ -1199,16 +1206,26 @@ injectPngLegalMetadata,
     $("statusDot").classList.toggle("done", !!finalData);
   }
 
-  function render() {
+  function updateBaseLayer() {
     if (!origData) return;
     let src = origData;
     if (viewMode === "final" && finalData) src = finalData;
     else if (viewMode === "decoy" && decoyData) src = decoyData;
-    ctx.putImageData(new ImageData(src, imgW, imgH), 0, 0);
+    if (baseCanvas.width !== imgW || baseCanvas.height !== imgH) {
+      baseCanvas.width = imgW;
+      baseCanvas.height = imgH;
+    }
+    baseCtx.putImageData(new ImageData(src, imgW, imgH), 0, 0);
+  }
+
+  function render(refreshBase) {
+    if (!origData) return;
+    if (refreshBase !== false) updateBaseLayer();
+    ctx.drawImage(baseCanvas, 0, 0);
 
     if (viewMode !== "final" || !finalData || drag) {
       ctx.save();
-      const lw = Math.max(2, Math.round(Math.max(imgW, imgH) / 480));
+      const lw = Math.max(2, Math.round(imgW / 420));
       ctx.lineWidth = lw;
       ctx.strokeStyle = "#0B57D0";
       ctx.fillStyle = "rgba(11, 87, 208, 0.12)";
@@ -1239,7 +1256,9 @@ injectPngLegalMetadata,
       decoyData = null; finalData = null; prevFinalData = null;
       rects = []; viewMode = "orig";
       setStatus("imgLoaded", { w: imgW, h: imgH });
-      syncUI(); render();
+      syncUI(); render(true);
+      $("stageDrop").scrollTop = 0;
+      $("stageDrop").scrollLeft = 0;
     };
     img.src = url;
   }
@@ -1345,7 +1364,7 @@ injectPngLegalMetadata,
     const p = toImgPt(e);
     drag.x = Math.min(drag.x0, p.x); drag.y = Math.min(drag.y0, p.y);
     drag.w = Math.abs(p.x - drag.x0); drag.h = Math.abs(p.y - drag.y0);
-    render();
+    render(false);
   });
   canvas.addEventListener("pointerup", () => {
     if (!drag) return;
